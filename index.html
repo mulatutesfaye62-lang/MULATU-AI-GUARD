@@ -1,22 +1,127 @@
-<section id="security">
-    <h2>Security Tools</h2>
 
-    <div class="service">
-        <h3>Password Security Checker</h3>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>MULATU AI GUARD</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #07152b; color: #e8f1ff; line-height: 1.6; overflow-wrap: break-word; }
+  main, header, footer { max-width: 640px; margin: 0 auto; padding: 16px; }
+  header { text-align: center; padding-top: 28px; }
+  h1 { color: #2ee6a0; font-size: 1.7rem; }
+  h2 { color: #2ee6a0; font-size: 1.15rem; margin-bottom: 10px; }
+  section { background: #0f2547; border: 1px solid #1d3d6e; border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+  textarea { width: 100%; min-height: 120px; padding: 12px; font: inherit; border-radius: 10px; border: 1px solid #2f5a96; background: #07152b; color: #fff; margin: 10px 0; }
+  button { width: 100%; min-height: 48px; font: inherit; font-weight: 700; border: 0; border-radius: 10px; background: #2ee6a0; color: #052016; margin-top: 8px; cursor: pointer; }
+  button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .box { margin-top: 12px; padding: 12px; border-radius: 10px; background: #07152b; border-left: 5px solid #2f5a96; }
+  .warn { border-left-color: #ffb020; background: #33270c; }
+  ul { padding-left: 20px; }
+  label.check { display: flex; gap: 10px; align-items: center; min-height: 44px; }
+  input[type="checkbox"] { width: 22px; height: 22px; flex: none; accent-color: #2ee6a0; }
+  small, footer { color: #a9bfdd; }
+  footer { text-align: center; font-size: .85rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>MULATU AI GUARD</h1>
+  <p>Think before you share with AI.</p>
+  <small>Created by Mulatu Tesfaye</small>
+</header>
 
-        <input
-            type="password"
-            id="passwordInput"
-            placeholder="Enter a sample password"
-        >
+<main>
+  <section>
+    <h2>AI Privacy Scanner</h2>
+    <label for="text">Type fictional sample text only. Never enter real passwords, PINs, OTPs, bank details, private messages or API keys.</label>
+    <textarea id="text" spellcheck="false" autocomplete="off" placeholder="Example: My email is student@example.com"></textarea>
+    <button type="button" id="scan">Scan text</button>
+    <button type="button" id="clear">Clear</button>
+    <div id="result" class="box" role="status">Your result will appear here.</div>
+    <small>The text is checked in your browser. This page does not send or save it.</small>
+  </section>
 
-        <button onclick="checkPassword()">
-            Check Password
-        </button>
+  <section>
+    <h2>Check Android permissions</h2>
+    <p>These buttons only show instructions. This website cannot read or change your phone settings.</p>
+    <button type="button" data-perm="Camera">Camera guide</button>
+    <button type="button" data-perm="Microphone">Microphone guide</button>
+    <button type="button" data-perm="Location">Location guide</button>
+    <div id="guide" class="box" role="status">Choose a button.</div>
+  </section>
 
-        <p id="passwordResult">
-            Your result will appear here.
-        </p>
-    </div>
-</section>
-<script src="script.js"></script>
+  <section>
+    <h2>Password safety tips</h2>
+    <ul>
+      <li>Use a long, different password for each account.</li>
+      <li>Consider a trusted password manager.</li>
+      <li>Turn on two-step verification.</li>
+      <li>Never share a password or OTP with anyone.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Privacy checklist</h2>
+    <label class="check"><input type="checkbox"> I removed names and contact details.</label>
+    <label class="check"><input type="checkbox"> I removed passwords, codes and bank details.</label>
+    <label class="check"><input type="checkbox"> I reviewed app permissions.</label>
+    <label class="check"><input type="checkbox"> I really need to share this text.</label>
+  </section>
+</main>
+
+<footer>
+  This is a privacy-awareness tool, not complete device protection. It cannot monitor, block or control other apps.
+</footer>
+
+<script>
+  const checks = [
+    { name: "Email-like text", pattern: /[^\s@]+@[^\s@]+\.[^\s@]{2,}/ },
+    { name: "Password-related words", pattern: /\b(password|passwd|passcode|pin|otp)\b|jecha icciitii/i },
+    { name: "Possible phone number or long number", pattern: /\+?\d(?:[ ().-]{0,2}\d){8,}/ }
+  ];
+
+  const text = document.getElementById("text");
+  const result = document.getElementById("result");
+
+  function show(message, warning) {
+    result.textContent = message;
+    result.classList.toggle("warn", warning);
+  }
+
+  document.getElementById("scan").addEventListener("click", function () {
+    const value = text.value;
+    if (!value.trim()) {
+      show("Please type some sample text first.", false);
+      return;
+    }
+    const found = checks.filter(c => c.pattern.test(value)).map(c => c.name);
+    if (found.length) {
+      show("Possible personal information detected. Review this text before sharing. Found: " + found.join(", ") + ".", true);
+    } else {
+      show("No obvious sensitive pattern detected. This does not guarantee the text is safe.", false);
+    }
+  });
+
+  document.getElementById("clear").addEventListener("click", function () {
+    text.value = "";
+    show("Your result will appear here.", false);
+  });
+
+  text.addEventListener("input", function () {
+    show("Text changed. Tap Scan text.", false);
+  });
+
+  document.querySelectorAll("[data-perm]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      const name = button.dataset.perm;
+      document.getElementById("guide").textContent =
+        "Open Settings, search for \"Permission manager\", tap " + name +
+        ", then review each app. Choose \"Ask every time\" or \"Don't allow\" where suitable. Menu names can differ between phones.";
+    });
+  });
+</script>
+</body>
+</html>
